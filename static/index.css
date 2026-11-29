@@ -752,26 +752,30 @@ main {
   min-height: 44px;
 }
 
-/* the links are one line of text; on phones it breaks into balanced lines,
-   never between a name and its slash */
+/* the links are one centred line of text, in line with the listening pane
+   under them; on phones it breaks into balanced lines, never inside a link.
+   the spaces between links stay as places to break but take no room
+   (font-size 0): balancing counts a line's trailing space, which would push
+   wrapped lines half a space off centre */
 .socials {
-  font-size: 14px;
+  font-size: 0;
   line-height: 2;
   list-style: none;
-  margin: 0;
+  margin: 0 -12px;
   padding: 0;
+  text-align: center;
   text-wrap: balance;
 }
 
+/* no separators: the logos mark where each link starts. the room between two
+   links sits half on each side of every link, so a wrapped line has as much
+   at its end as at its start; the row's negative margin gives back the half
+   at either end */
 .socials li {
   display: inline;
+  font-size: 14px;
+  margin-inline: 12px;
   white-space: nowrap;
-}
-
-/* no separators: the logos mark where each link starts, with a little room
-   before the next */
-.socials li:not(:last-child) {
-  margin-right: 1rem;
 }
 
 .socials a {

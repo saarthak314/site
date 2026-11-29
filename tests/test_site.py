@@ -332,9 +332,14 @@ class TestSiteRendering(unittest.TestCase):
     self.assertIn("text-wrap: balance", block)
     # no "/" between the links; the logos set them apart
     self.assertNotIn('content: " /"', stylesheet)
-    self.assertRegex(
-      stylesheet, r"\.socials li:not\(:last-child\) \{\s*margin-right: 1rem;"
-    )
+    # centred, with the room between links split evenly and the spaces taking
+    # none, so every wrapped line centres too
+    self.assertIn("text-align: center", block)
+    self.assertIn("font-size: 0", block)
+    self.assertIn("margin: 0 -12px", block)
+    self.assertIn("margin-inline: 12px", items)
+    self.assertIn("font-size: 14px", items)
+    self.assertNotIn(".socials li:not(:last-child)", stylesheet)
     # the spotify block is last in the page itself, so no width reorders it
     self.assertNotRegex(stylesheet, r"\.now-slot \{[^}]*(?<![-\w])order:")
 
