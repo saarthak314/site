@@ -321,6 +321,9 @@ class TestSiteRendering(unittest.TestCase):
     block = re.search(r"\n\.socials \{[^}]*\}", stylesheet).group(0)
 
     self.assertNotIn("underline", links)
+    # one box as tall as the 22px logo tile, so the focus ring isn't notched
+    self.assertIn("display: inline-block", links)
+    self.assertIn("line-height: 22px", links)
     home_links = re.search(r"\n\.home a \{[^}]*\}", stylesheet).group(0)
     self.assertIn("text-decoration: none", home_links)
     self.assertIn(

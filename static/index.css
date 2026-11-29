@@ -778,8 +778,13 @@ main {
   white-space: nowrap;
 }
 
+/* each link is one box as tall as its logo tile, so the focus ring is a plain
+   rectangle round the tile and the name, not notched where the tile stands
+   taller than the text */
 .socials a {
   color: var(--ink-2);
+  display: inline-block;
+  line-height: 22px;
 }
 
 /* home: one column centred under the cat (the name and footer line up with
