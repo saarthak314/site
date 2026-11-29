@@ -65,19 +65,30 @@ class TestWorkflowConfiguration(unittest.TestCase):
     self.assertIn("contents: read", workflow_text)
     self.assertIn("pages: write", workflow_text)
     self.assertIn("id-token: write", workflow_text)
-    self.assertIn("environment:\n      name: github-pages", workflow_text)
-    self.assertIn("actions/configure-pages", workflow_text)
-    self.assertIn("actions/upload-pages-artifact", workflow_text)
-    self.assertIn("actions/deploy-pages", workflow_text)
-    self.assertIn("astral-sh/setup-uv", workflow_text)
-    self.assertIn("uv sync --frozen --dev", workflow_text)
-    self.assertIn("./scripts/verify.sh", workflow_text)
-    self.assertIn("path: docs", workflow_text)
     self.assertIn("cancel-in-progress: false", workflow_text)
-    self.assertIn("uv run python -m sitegen.smoke", workflow_text)
-    self.assertIn('--base-url "https://sarrthak.com"', workflow_text)
     self.assertNotIn("curl --fail", workflow_text)
     self.assert_actions_are_pinned(workflow_text)
+
+    # the site is uploaded in one job and deployed in the next, so the deploy
+    # never looks for the upload before it is registered, and rerunning a
+    # failed deploy doesn't upload a second copy
+    self.assertEqual(list(workflow["jobs"]), ["build", "deploy"])
+    build, deploy = workflow["jobs"]["build"], workflow["jobs"]["deploy"]
+    build_steps = [step.get("uses", step.get("run", "")) for step in build["steps"]]
+    deploy_steps = [step.get("uses", step.get("run", "")) for step in deploy["steps"]]
+    self.assertIn("uv sync --frozen --dev", build_steps)
+    self.assertIn("./scripts/verify.sh", build_steps)
+    self.assertTrue(any("actions/configure-pages@" in s for s in build_steps))
+    self.assertTrue(build_steps[-1].startswith("actions/upload-pages-artifact@"))
+    self.assertEqual(build["steps"][-1]["with"]["path"], "docs")
+
+    self.assertEqual(deploy["needs"], "build")
+    self.assertEqual(deploy["environment"]["name"], "github-pages")
+    self.assertTrue(deploy_steps[0].startswith("actions/deploy-pages@"))
+    self.assertFalse(any("upload-pages-artifact" in s for s in deploy_steps))
+    smoke = deploy_steps[-1]
+    self.assertIn("python3 src/sitegen/smoke.py", smoke)
+    self.assertIn('--base-url "https://sarrthak.com"', smoke)
 
   def test_scheduled_link_check_builds_and_checks_external_links(self) -> None:
     workflow_text = read_repository_file(".github/workflows/links.yml")
